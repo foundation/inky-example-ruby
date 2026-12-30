@@ -1,7 +1,7 @@
 PATH
   remote: ../inky/bindings/ruby
   specs:
-    inky-email (2.0.0.pre.beta.9)
+    inky-email (2.0.0.pre.beta.13)
 
 GEM
   remote: https://rubygems.org/
