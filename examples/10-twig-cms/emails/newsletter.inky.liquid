@@ -31,11 +31,9 @@
   reference suite uses Twig, integrating inky into the shape a Twig-based
   CMS (Total CMS) takes. Twig has no Ruby port. Liquid is the pragmatic
   Jinja-family substitute here — same {{ }}/{% %} delimiter family, same
-  filter-pipe syntax, same whitespace-control dashes, and (like the Twig
-  build here, which explicitly sets autoescape => false) no HTML
-  autoescaping by default, so the two orders below stay directly
-  comparable to their PHP counterparts. The two-orders + timing +
-  recipient-1-equality SHAPE below is the actual point of this example,
+  filter-pipe syntax, same whitespace-control dashes. The two-orders +
+  timing + recipient-1-equality SHAPE below is the actual point of this
+  example,
   not which engine renders it — see run.rb's own header comment for the
   Ruby-specific write-up filed in port-ruby-report.md.
 
@@ -134,10 +132,20 @@
   merge all data before inky runs (see 09-transactional, which uses
   inline_css: true).
 
+  ESCAPING: Liquid does not escape a value for HTML by default. So every
+  value that this template prints goes through Liquid's escape filter:
+  {{ subscriber.first_name | escape }}. A name with < or & then shows as
+  text and adds no markup. This matters most in Order A, where inky reads
+  Liquid's output as a template: without the filter, a value could add an
+  inky tag such as <include>. Leave the filter out only for a value that
+  is HTML your own code made. Inky's own data: option needs no filter. It
+  escapes every value by itself (see docs/data-merging.md, "Escaping").
+
   Inky's OWN data: option (see 03-data-merge, 09-transactional) speaks a
   MiniJinja dialect that is syntax-compatible with Liquid for the simple
   cases used here — {{ var }}, {% if %}, {% for %} mean the same thing to
-  both engines. Reach for data: alone when a template only needs that.
+  both engines. The one difference is the escaping above. Reach for data:
+  alone when a template only needs that.
   Reach for real Liquid, as here, when you need something a CMS's own
   Liquid environment already provides that data: can't: filters, tags,
   custom drops, template inheritance. The loyalty_badge filter below
@@ -153,8 +161,8 @@
 <container>
   <row>
     <column lg="12">
-      <h1>Hey {{ subscriber.first_name }}, here's what's roasting</h1>
-      <p>{{ subscriber.tier | loyalty_badge }} members get first pick of this
+      <h1>Hey {{ subscriber.first_name | escape }}, here's what's roasting</h1>
+      <p>{{ subscriber.tier | loyalty_badge | escape }} members get first pick of this
       week's small-batch arrivals before we open the list to everyone
       else.</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -165,13 +173,13 @@
 <raw>
 {%- for product in products -%}
 <tr>
-<td style="padding:8px 0;">{{ product.name | upcase }}</td>
-<td align="right" style="padding:8px 0;">${{ product.price }}</td>
+<td style="padding:8px 0;">{{ product.name | upcase | escape }}</td>
+<td align="right" style="padding:8px 0;">${{ product.price | escape }}</td>
 </tr>
 {%- endfor -%}
 </raw>
 </table>
-      <button href="{{ shop_url }}">Shop this week's arrivals</button>
+      <button href="{{ shop_url | escape }}">Shop this week's arrivals</button>
     </column>
   </row>
 </container>

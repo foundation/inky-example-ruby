@@ -73,6 +73,14 @@ failures += check("no-layout html contains merged data value", no_layout_result.
 failures += check("no-layout html contains compiled theme color (#123abc)", no_layout_result.html.include?("123abc"))
 failures += check("no-layout html has no literal <link> tag surviving", !no_layout_result.html.include?("<link"))
 
+# --- 1c. No data: the tags are still filled --------------------------------
+# The renderer always passes data to Inky.build, also when it is empty.
+# Without the option the {{ }} tags would stay in the email as text.
+puts "1c. render with no data ({{ }} tags do not stay in the email)"
+no_data_result = renderer.render("templates/sample.inky", options: { inline_css: true, framework_css: true })
+
+failures += check("html has no literal {{ when the data is empty", !no_data_result.html.include?("{{"))
+
 # --- 2. Cache path: second render hits the cache ---------------------------
 puts "2. cache path (second render with cache_dir hits cache)"
 caching_renderer = EmailRenderer.new(template_dir, theme_path, cache_dir: cache_dir)

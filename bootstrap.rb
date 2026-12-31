@@ -2,33 +2,30 @@
 
 # Shared bootstrap for every example's run.rb.
 #
-# Loads the `inky-email` binding (via Bundler, which resolves it from a
-# local path source pointing at ../inky/bindings/ruby — see the Gemfile)
-# and provides inky_example(), a tiny helper that gives each example a
-# clean output directory under dist/.
+# Loads the `inky-email` gem through Bundler and provides inky_example(),
+# a tiny helper that gives each example a clean output directory under
+# dist/.
 #
-# Runtime note (this port's own Task 1 — see SUITE.md "Runtime
-# requirements" §1 for the PHP original, and port-ruby-report.md for the
-# Ruby-specific write-up): Bundler's `path:` source does not copy, symlink,
-# or otherwise indirect the gem — it adds bindings/ruby/lib to $LOAD_PATH
-# directly, in place. `Inky::Native.find_library` (lib/inky.rb) locates
-# libinky.dylib via a path relative to `__dir__`, so it resolves straight
-# to ../inky/target/release/libinky.dylib with no indirection to see
-# through at all (simpler than PHP's case, where a symlinked Composer path
-# repo needed __DIR__ to resolve through the symlink first — Bundler's
-# path source never introduces a symlink in the first place). No explicit
-# driver wiring was needed here either.
+# The gem is the published one (see the Gemfile). It does not include the
+# Inky engine, libinky: the README has the one command that downloads it
+# into the gem's lib folder.
 #
-# Separately: Bundler has no equivalent of Composer's
-# `minimum-stability: stable` gate. `inky-email`'s gemspec version
-# (2.0.0.pre.beta.9) is a prerelease per SemVer, but a `path:` (or `git:`)
-# source is resolved directly from the given location regardless of
-# prerelease tagging — Bundler does not apply its "prefer released
-# versions" preference to path/git sources the way RubyGems proper would
-# when resolving from a remote index. `bundle install` picked it up with
-# zero extra Gemfile configuration.
+# For Inky's own developers: INKY_PATH names a local Inky checkout, for
+# example INKY_PATH=../inky. A relative path starts at the root of this
+# repo. The suite then loads bindings/ruby/lib/inky.rb from that checkout
+# and not from the installed gem. That file finds the engine in the
+# checkout's target/release folder by itself. The scripts that an example
+# starts get the same variable, so they load the same file.
 
 require "bundler/setup"
+
+if ENV["INKY_PATH"]
+  inky_lib = File.join(File.expand_path(ENV["INKY_PATH"], __dir__), "bindings", "ruby", "lib")
+  abort "INKY_PATH: there is no #{File.join(inky_lib, 'inky.rb')}" unless File.file?(File.join(inky_lib, "inky.rb"))
+
+  $LOAD_PATH.unshift(inky_lib)
+end
+
 require "inky"
 require "fileutils"
 require "json"

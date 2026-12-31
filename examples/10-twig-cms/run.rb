@@ -30,13 +30,14 @@ emails_dir = File.join(__dir__, "emails")
 # template proves an ordinary Liquid built-in filter works; this custom
 # filter proves real Liquid extensibility that data: alone cannot reach.
 #
-# This is trusted, already-authored template content, not user input, so
-# there's no autoescaping concern — Liquid, like the Twig build in the
-# PHP original (which explicitly sets autoescape => false), does not
-# HTML-escape output by default. That keeps the two orders comparable:
-# the SAME Liquid environment renders in both orders, so whatever
-# escaping policy is in effect applies identically either way; only the
-# ORDER of Liquid vs. inky differs between them.
+# Escaping: Liquid does not HTML-escape output by default. Inky's own
+# data: merge does, for every value. So the template sends every value
+# that it prints through Liquid's `| escape` filter: a subscriber name or
+# a product name is data, and data must not be able to add markup. In
+# Order A it must not be able to add an inky tag either, because inky
+# reads Liquid's output as a template. The SAME Liquid environment renders
+# in both orders, so the escaping applies identically either way; only
+# the ORDER of Liquid vs. inky differs between them.
 module LoyaltyBadgeFilter
   def loyalty_badge(tier)
     case tier

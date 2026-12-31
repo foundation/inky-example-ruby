@@ -24,8 +24,9 @@ class EmailRenderer
 
   # Build one template. +data+ is merged into the template (MiniJinja,
   # Twig/Liquid-compatible syntax for the simple cases used in this
-  # suite). Warnings go to STDERR; failures raise Inky::BuildError
-  # (warnings attached).
+  # suite). An email with no data gets an empty hash, so its {{ }} tags
+  # are filled too and do not stay in the email as text. Warnings go to
+  # STDERR; failures raise Inky::BuildError (warnings attached).
   #
   # Note: a cache HIT below returns early with an empty warnings array —
   # it never re-runs Inky.build, so it has nothing to report. Warnings are
@@ -38,8 +39,9 @@ class EmailRenderer
     theme_href = relative_theme_href
     source = inject_theme_link(source, theme_href)
 
-    options = { plain_text: true }.merge(options)
-    options = options.merge(data: data) unless data.empty?
+    # data is always passed, also when it is empty. Inky fills in the
+    # {{ }} tags only when the options have data, and an empty hash counts.
+    options = { plain_text: true }.merge(options).merge(data: data || {})
 
     cache_path = nil
     if @cache_dir

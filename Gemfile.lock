@@ -1,12 +1,10 @@
-PATH
-  remote: ../inky/bindings/ruby
-  specs:
-    inky-email (2.0.0.pre.beta.13)
-
 GEM
   remote: https://rubygems.org/
   specs:
+    base64 (0.3.0)
     bigdecimal (4.1.2)
+    fiddle (1.1.9)
+    inky-email (2.0.0.pre.beta.14)
     liquid (5.13.0)
       bigdecimal
       strscan (>= 3.1.1)
@@ -16,7 +14,9 @@ PLATFORMS
   arm64-darwin-24
 
 DEPENDENCIES
-  inky-email!
+  base64
+  fiddle
+  inky-email (~> 2.0.beta)
   liquid (~> 5.5)
 
 BUNDLED WITH
